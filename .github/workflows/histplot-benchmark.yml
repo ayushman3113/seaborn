@@ -1,0 +1,24 @@
+name: Histogram benchmark
+on:
+  push:
+    branches: [benchmark/histplot-3325]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - name: Benchmark fixed bins
+        run: |
+          for size in 100000 1000000; do
+            for method in matplotlib seaborn; do
+              python benchmarks/histplot_3325.py "$method" "$size"
+            done
+          done
+          python benchmarks/histplot_3325.py seaborn 1000000 --profile
